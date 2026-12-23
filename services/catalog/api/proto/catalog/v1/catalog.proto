@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package catalog.v1;
+
+import "buf/validate/validate.proto";
+
+// CatalogService предcтавляет домен каталога товаров.
+service CatalogService {
+  // ProductExists проверяет, существует ли товар с указанным идентификатором.
+  rpc ProductExists(ProductExistsRequest) returns (ProductExistsResponse);
+
+  // ProductsExists проверяет, существуют ли товары с указанными идентификаторами.
+  rpc ProductsExists(ProductsExistsRequest) returns (ProductsExistsResponse);
+}
+
+// ProductExistsRequest - запрос на проверку существования товара по идентификатору.
+message ProductExistsRequest {
+  // id - идентификатор товара.
+  int64 id = 1 [(buf.validate.field).int64.gt = 0];
+}
+
+// ProductExistsResponse - ответ на вызов ProductExists.
+message ProductExistsResponse {
+  // exists - true, если товар с указанным идентификатором существует.
+  bool exists = 1;
+}
+
+// ProductsExistsRequest - запрос на проверку существования нескольких товаров.
+message ProductsExistsRequest {
+  // ids - идентификаторы товаров для проверки.
+  repeated int64 ids = 1 [(buf.validate.field).repeated.items.int64.gt = 0];
+}
+
+// ProductsExistsResponse - ответ на вызов ProductsExists.
+message ProductsExistsResponse {
+  // existing_ids - идентификаторы товаров, которые существуют.
+  repeated int64 existing_ids = 1 [(buf.validate.field).repeated.items.int64.gt = 0];
+  // missing_ids - идентификаторы товаров, которые не были найдены.
+  repeated int64 missing_ids = 2 [(buf.validate.field).repeated.items.int64.gt = 0];
+}

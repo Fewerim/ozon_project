@@ -1,0 +1,25 @@
+name: proto
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+jobs:
+  proto:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bufbuild/buf-setup-action@v1
+        with:
+          version: "1.76.0"
+          github_token: ${{ github.token }}
+      - name: Format
+        run: buf format -d --exit-code
+      - name: Lint
+        run: buf lint
+      - name: Build
+        run: buf build
