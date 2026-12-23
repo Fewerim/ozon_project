@@ -233,8 +233,8 @@ const file_catalog_v1_catalog_proto_rawDesc = "" +
 	"missingIds2\xbf\x01\n" +
 	"\x0eCatalogService\x12T\n" +
 	"\rProductExists\x12 .catalog.v1.ProductExistsRequest\x1a!.catalog.v1.ProductExistsResponse\x12W\n" +
-	"\x0eProductsExists\x12!.catalog.v1.ProductsExistsRequest\x1a\".catalog.v1.ProductsExistsResponseB\xb6\x01\n" +
-	"\x0ecom.catalog.v1B\fCatalogProtoP\x01ZMgithub.com/Fewerim/ozon_project/services/catalog/pkg/api/catalog/v1;catalogv1\xa2\x02\x03CXX\xaa\x02\n" +
+	"\x0eProductsExists\x12!.catalog.v1.ProductsExistsRequest\x1a\".catalog.v1.ProductsExistsResponseB\xbc\x01\n" +
+	"\x0ecom.catalog.v1B\fCatalogProtoP\x01ZSgithub.com/Fewerim/ozon_project/services/catalog/pkg/api/proto/catalog/v1;catalogv1\xa2\x02\x03CXX\xaa\x02\n" +
 	"Catalog.V1\xca\x02\n" +
 	"Catalog\\V1\xe2\x02\x16Catalog\\V1\\GPBMetadata\xea\x02\vCatalog::V1b\x06proto3"
 
