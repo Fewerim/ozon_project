@@ -1,0 +1,12 @@
+version: v2
+modules:
+  - path: catalog/api/proto
+deps:
+  - buf.build/bufbuild/protovalidate
+lint:
+  use:
+    - STANDARD
+    - COMMENTS
+breaking:
+  use:
+    - FILE
