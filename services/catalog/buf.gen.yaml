@@ -1,6 +1,6 @@
 version: v2
 inputs:
-  - directory: catalog/api/proto
+  - directory: api/proto
 managed:
   enabled: true
   disable:
@@ -10,8 +10,8 @@ managed:
       value: github.com/Fewerim/ozon_project/services/catalog/pkg/api
 plugins:
   - remote: buf.build/protocolbuffers/go:v1.36.11
-    out: catalog/pkg/api
+    out: pkg/api
     opt: paths=source_relative
   - remote: buf.build/grpc/go:v1.5.1
-    out: catalog/pkg/api
+    out: pkg/api
     opt: paths=source_relative
