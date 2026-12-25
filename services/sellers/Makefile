@@ -12,12 +12,12 @@ migration-create: ## Создать миграцию с помощью goose
 
 .PHONY: migration-up
 migration-up: ## Применить миграции к базе данных
-	@goose -dir ${MIGRATIONS_DIR} ${DB_DRIVER} -table ${GOOSE_TABLE} "postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable" up
+	@goose -dir ${MIGRATIONS_DIR} postgres -table ${GOOSE_TABLE} "postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable" up
 
 .PHONY: migration-down
 migration-down: ## Отменить последние миграции
-	@goose -dir ${MIGRATIONS_DIR} ${DB_DRIVER} -table ${GOOSE_TABLE} "postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable" down
+	@goose -dir ${MIGRATIONS_DIR} postgres -table ${GOOSE_TABLE} "postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable" down
 
 .PHONY: migration-status
 migration-status: ## Проверить статус миграций
-	@goose -dir ${MIGRATIONS_DIR} ${DB_DRIVER} -table ${GOOSE_TABLE} "postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable" status
+	@goose -dir ${MIGRATIONS_DIR} postgres -table ${GOOSE_TABLE} "postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable" status
