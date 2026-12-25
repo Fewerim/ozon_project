@@ -8,7 +8,7 @@ help: ## Список команд
 .PHONY: migration-create
 migration-create: ## Создать миграцию с помощью goose
 	$(if $(name),,$(error "Name migration is required, example: make migration-create name=add_users_table"))
-	@goose -dir migrations create -s $(name) sql
+	@goose -dir ${MIGRATIONS_DIR} create -s $(name) sql
 
 .PHONY: migration-up
 migration-up: ## Применить миграции к базе данных
