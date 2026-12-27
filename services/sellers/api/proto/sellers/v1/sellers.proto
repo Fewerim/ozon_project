@@ -12,8 +12,8 @@ service SellersService {
     rpc CreateOffer(CreateOfferRequest) returns (CreateOfferResponse);
     // UpdateOffer - изменяет предложение продавцом
     rpc UpdateOffer(UpdateOfferRequest) returns (UpdateOfferResponse);
-    // GetAssemblyTasks - получает задания на сборку
-    rpc GetAssemblyTasks(google.protobuf.Empty) returns (google.protobuf.Empty);
+    // ListAssemblyTasks - получает задания на сборку
+    rpc ListAssemblyTasks(ListAssemblyTasksRequest) returns (ListAssemblyTasksResponse);
     // ApproveAssemblyTask - утверждает задание на сборку
     rpc ApproveAssemblyTask(google.protobuf.Empty) returns (google.protobuf.Empty);
 }
@@ -30,6 +30,44 @@ message Offer {
     google.type.Money price = 4;
     // is_active - признак активности предложения
     bool is_active = 5;
+}
+
+// AssemblyTaskStatus представляет собой статус задания на сборку
+enum AssemblyTaskStatus {
+    // ASSEMBLY_TASK_STATUS_UNSPECIFIED - статус не определен
+    ASSEMBLY_TASK_STATUS_UNSPECIFIED = 0;
+    // ASSEMBLY_TASK_STATUS_PENDING - задание на сборку ожидает выполнения
+    ASSEMBLY_TASK_STATUS_PENDING = 1;
+    // ASSEMBLY_TASK_STATUS_COMPLETED - задание на сборку выполнено
+    ASSEMBLY_TASK_STATUS_COMPLETED = 2;
+}
+
+// AssemblyTaskItem представляет собой позицию задания на сборку
+message AssemblyTaskItem {
+    // offer_id - идентификатор предложения
+    int64 offer_id = 1;
+    // product_id - идентификатор товара
+    int64 product_id = 2;
+    // quantity - количество единиц товара
+    int64 quantity = 3;
+    // unit_price - цена единицы товара на момент покупки
+    google.type.Money unit_price = 4;
+}
+
+// AssemblyTask представляет собой задание на сборку
+message AssemblyTask {
+    // assembly_task_id - идентификатор задания на сборку
+    int64 assembly_task_id = 1;
+    // seller_id - идентификатор продавца
+    int64 seller_id = 2;
+    // suborder_id - идентификатор подзаказа
+    int64 suborder_id = 3;
+    // status - статус задания на сборку
+    AssemblyTaskStatus status = 4;
+    // items - список позиций задания на сборку
+    repeated AssemblyTaskItem items = 5;
+    // total_amount - общая стоимость подзаказа
+    google.type.Money total_amount = 6;
 }
 
 // CreateOfferRequest представляет собой запрос на создание предложения продавцом
@@ -60,4 +98,16 @@ message UpdateOfferRequest {
 
 message UpdateOfferResponse {
     Offer offer = 1;
+}
+
+// ListAssemblyTasksRequest представляет собой запрос на получение заданий на сборку
+message ListAssemblyTasksRequest {
+    // seller_id - идентификатор продавца
+    int64 seller_id = 1;
+}
+
+// ListAssemblyTasksResponse представляет собой ответ на запрос получения заданий на сборку
+message ListAssemblyTasksResponse {
+    // assembly_tasks - список заданий на сборку
+    repeated AssemblyTask assembly_tasks = 1;
 }
