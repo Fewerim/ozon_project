@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package sellers.v1;
 
-import "google/protobuf/empty.proto";
 import "google/type/money.proto";
 
 // SellersService представляет собой домен продавцов и предложений
@@ -14,8 +13,8 @@ service SellersService {
     rpc UpdateOffer(UpdateOfferRequest) returns (UpdateOfferResponse);
     // ListAssemblyTasks - получает задания на сборку
     rpc ListAssemblyTasks(ListAssemblyTasksRequest) returns (ListAssemblyTasksResponse);
-    // ApproveAssemblyTask - утверждает задание на сборку
-    rpc ApproveAssemblyTask(google.protobuf.Empty) returns (google.protobuf.Empty);
+    // CompleteAssemblyTask - завершает задание на сборку
+    rpc CompleteAssemblyTask(CompleteAssemblyTaskRequest) returns (CompleteAssemblyTaskResponse);
 }
 
 // Offer представляет собой предложение продавцом
@@ -82,9 +81,11 @@ message CreateOfferRequest {
 
 // CreateOfferResponse представляет собой ответ на запрос создания предложения продавцом
 message CreateOfferResponse {
+    // offer - созданное предложение
     Offer offer = 1;
 }
 
+// UpdateOfferRequest представляет собой запрос на обновление предложения продавцом
 message UpdateOfferRequest {
     // offer_id - идентификатор предложения
     int64 offer_id = 1;
@@ -96,7 +97,9 @@ message UpdateOfferRequest {
     optional bool is_active = 4;
 }
 
+// UpdateOfferResponse представляет собой ответ на запрос обновления предложения продавцом
 message UpdateOfferResponse {
+    // offer - обновленное предложение
     Offer offer = 1;
 }
 
@@ -110,4 +113,20 @@ message ListAssemblyTasksRequest {
 message ListAssemblyTasksResponse {
     // assembly_tasks - список заданий на сборку
     repeated AssemblyTask assembly_tasks = 1;
+}
+
+// CompleteAssemblyTaskRequest представляет собой запрос на подтверждение задания на сборку
+message CompleteAssemblyTaskRequest {
+    // seller_id - идентификатор продавца
+    int64 seller_id = 1;
+    // suborder_id - идентификатор подзаказа
+    int64 suborder_id = 2;
+}
+
+// CompleteAssemblyTaskResponse представляет собой ответ на запрос подтверждения задания на сборку
+message CompleteAssemblyTaskResponse {
+   // suborder_id - идентификатор подзаказа
+    int64 suborder_id = 1;
+    // status - статус сборки подзаказа
+    AssemblyTaskStatus status = 2;
 }
