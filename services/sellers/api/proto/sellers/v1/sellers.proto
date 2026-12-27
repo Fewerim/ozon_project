@@ -3,6 +3,7 @@ syntax = "proto3";
 package sellers.v1;
 
 import "google/type/money.proto";
+import "buf/validate/validate.proto";
 
 // SellersService представляет собой домен продавцов и предложений
 // Все денежные значения передаются в рублях (RUB) (Другие валюты не поддерживаются).
@@ -72,11 +73,28 @@ message AssemblyTask {
 // CreateOfferRequest представляет собой запрос на создание предложения продавцом
 message CreateOfferRequest {
     // seller_id - идентификатор продавца
-    int64 seller_id = 1;
+    int64 seller_id = 1 [(buf.validate.field).int64.gt = 0];
     // product_id - идентификатор товара
-    int64 product_id = 2;
+    int64 product_id = 2 [(buf.validate.field).int64.gt = 0];
     // price - цена предложения
-    google.type.Money price = 3;
+    google.type.Money price = 3 [
+        (buf.validate.field).required = true,
+        (buf.validate.field).cel = {
+            id: "price.currency"
+            message: "Валюта должна быть RUB"
+            expression: "this.currency_code == 'RUB'"
+        },
+        (buf.validate.field).cel = {
+            id: "price.positive"
+            message: "Цена должна быть положительной"
+            expression: "this.units >= 0 && this.nanos >= 0 && this.nanos < 1000000000 && (this.units > 0 || this.nanos > 0)"
+        },
+        (buf.validate.field).cel = {
+            id: "price.precision"
+            message: "Цена должна быть кратна одной копейке"
+            expression: "this.nanos % 10000000 == 0"
+        }
+    ];
 }
 
 // CreateOfferResponse представляет собой ответ на запрос создания предложения продавцом
@@ -87,12 +105,34 @@ message CreateOfferResponse {
 
 // UpdateOfferRequest представляет собой запрос на обновление предложения продавцом
 message UpdateOfferRequest {
+    option (buf.validate.message).cel = {
+        id: "update_offer.at_least_one_field"
+        message: "Необходимо указать price или is_active"
+        expression: "has(this.price) || has(this.is_active)"
+    };
+
     // offer_id - идентификатор предложения
-    int64 offer_id = 1;
+    int64 offer_id = 1 [(buf.validate.field).int64.gt = 0];
     // seller_id - идентификатор продавца
-    int64 seller_id = 2;
+    int64 seller_id = 2 [(buf.validate.field).int64.gt = 0];
     // price - если указано, обновляет цену предложения
-    google.type.Money price = 3;
+    google.type.Money price = 3 [
+        (buf.validate.field).cel = {
+            id: "price.currency"
+            message: "Валюта должна быть RUB"
+            expression: "this.currency_code == 'RUB'"
+        },
+        (buf.validate.field).cel = {
+            id: "price.positive"
+            message: "Цена должна быть положительной"
+            expression: "this.units >= 0 && this.nanos >= 0 && this.nanos < 1000000000 && (this.units > 0 || this.nanos > 0)"
+        },
+        (buf.validate.field).cel = {
+            id: "price.precision"
+            message: "Цена должна быть кратна одной копейке"
+            expression: "this.nanos % 10000000 == 0"
+        }
+    ];
     // is_active - если указано, обновляет признак активности: предложение становится активным или неактивным
     optional bool is_active = 4;
 }
@@ -106,7 +146,7 @@ message UpdateOfferResponse {
 // ListAssemblyTasksRequest представляет собой запрос на получение заданий на сборку
 message ListAssemblyTasksRequest {
     // seller_id - идентификатор продавца
-    int64 seller_id = 1;
+    int64 seller_id = 1 [(buf.validate.field).int64.gt = 0];
 }
 
 // ListAssemblyTasksResponse представляет собой ответ на запрос получения заданий на сборку
@@ -118,9 +158,9 @@ message ListAssemblyTasksResponse {
 // CompleteAssemblyTaskRequest представляет собой запрос на подтверждение задания на сборку
 message CompleteAssemblyTaskRequest {
     // seller_id - идентификатор продавца
-    int64 seller_id = 1;
+    int64 seller_id = 1 [(buf.validate.field).int64.gt = 0];
     // suborder_id - идентификатор подзаказа
-    int64 suborder_id = 2;
+    int64 suborder_id = 2 [(buf.validate.field).int64.gt = 0];
 }
 
 // CompleteAssemblyTaskResponse представляет собой ответ на запрос подтверждения задания на сборку
