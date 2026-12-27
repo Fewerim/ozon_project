@@ -1,6 +1,7 @@
 version: v2
 modules:
   - path: catalog/api/proto
+  - path: sellers/api/proto
 deps:
   - buf.build/bufbuild/protovalidate
 lint:
