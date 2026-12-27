@@ -2,171 +2,171 @@ syntax = "proto3";
 
 package sellers.v1;
 
-import "google/type/money.proto";
 import "buf/validate/validate.proto";
+import "google/type/money.proto";
 
 // SellersService представляет собой домен продавцов и предложений
 // Все денежные значения передаются в рублях (RUB) (Другие валюты не поддерживаются).
 service SellersService {
-    // CreateOffer - создает предложение продавцом
-    rpc CreateOffer(CreateOfferRequest) returns (CreateOfferResponse);
-    // UpdateOffer - изменяет предложение продавцом
-    rpc UpdateOffer(UpdateOfferRequest) returns (UpdateOfferResponse);
-    // ListAssemblyTasks - получает задания на сборку
-    rpc ListAssemblyTasks(ListAssemblyTasksRequest) returns (ListAssemblyTasksResponse);
-    // CompleteAssemblyTask - завершает задание на сборку
-    rpc CompleteAssemblyTask(CompleteAssemblyTaskRequest) returns (CompleteAssemblyTaskResponse);
+  // CreateOffer - создает предложение продавцом
+  rpc CreateOffer(CreateOfferRequest) returns (CreateOfferResponse);
+  // UpdateOffer - изменяет предложение продавцом
+  rpc UpdateOffer(UpdateOfferRequest) returns (UpdateOfferResponse);
+  // ListAssemblyTasks - получает задания на сборку
+  rpc ListAssemblyTasks(ListAssemblyTasksRequest) returns (ListAssemblyTasksResponse);
+  // CompleteAssemblyTask - завершает задание на сборку
+  rpc CompleteAssemblyTask(CompleteAssemblyTaskRequest) returns (CompleteAssemblyTaskResponse);
 }
 
 // Offer представляет собой предложение продавцом
 message Offer {
-    // offer_id - идентификатор предложения
-    int64 offer_id = 1;
-    // product_id - идентификатор товара
-    int64 product_id = 2;
-    // seller_id - идентификатор продавца
-    int64 seller_id = 3;
-    // price - цена предложения
-    google.type.Money price = 4;
-    // is_active - признак активности предложения
-    bool is_active = 5;
+  // offer_id - идентификатор предложения
+  int64 offer_id = 1;
+  // product_id - идентификатор товара
+  int64 product_id = 2;
+  // seller_id - идентификатор продавца
+  int64 seller_id = 3;
+  // price - цена предложения
+  google.type.Money price = 4;
+  // is_active - признак активности предложения
+  bool is_active = 5;
 }
 
 // AssemblyTaskStatus представляет собой статус задания на сборку
 enum AssemblyTaskStatus {
-    // ASSEMBLY_TASK_STATUS_UNSPECIFIED - статус не определен
-    ASSEMBLY_TASK_STATUS_UNSPECIFIED = 0;
-    // ASSEMBLY_TASK_STATUS_PENDING - задание на сборку ожидает выполнения
-    ASSEMBLY_TASK_STATUS_PENDING = 1;
-    // ASSEMBLY_TASK_STATUS_COMPLETED - задание на сборку выполнено
-    ASSEMBLY_TASK_STATUS_COMPLETED = 2;
+  // ASSEMBLY_TASK_STATUS_UNSPECIFIED - статус не определен
+  ASSEMBLY_TASK_STATUS_UNSPECIFIED = 0;
+  // ASSEMBLY_TASK_STATUS_PENDING - задание на сборку ожидает выполнения
+  ASSEMBLY_TASK_STATUS_PENDING = 1;
+  // ASSEMBLY_TASK_STATUS_COMPLETED - задание на сборку выполнено
+  ASSEMBLY_TASK_STATUS_COMPLETED = 2;
 }
 
 // AssemblyTaskItem представляет собой позицию задания на сборку
 message AssemblyTaskItem {
-    // offer_id - идентификатор предложения
-    int64 offer_id = 1;
-    // product_id - идентификатор товара
-    int64 product_id = 2;
-    // quantity - количество единиц товара
-    int64 quantity = 3;
-    // unit_price - цена единицы товара на момент покупки
-    google.type.Money unit_price = 4;
+  // offer_id - идентификатор предложения
+  int64 offer_id = 1;
+  // product_id - идентификатор товара
+  int64 product_id = 2;
+  // quantity - количество единиц товара
+  int64 quantity = 3;
+  // unit_price - цена единицы товара на момент покупки
+  google.type.Money unit_price = 4;
 }
 
 // AssemblyTask представляет собой задание на сборку
 message AssemblyTask {
-    // assembly_task_id - идентификатор задания на сборку
-    int64 assembly_task_id = 1;
-    // seller_id - идентификатор продавца
-    int64 seller_id = 2;
-    // suborder_id - идентификатор подзаказа
-    int64 suborder_id = 3;
-    // status - статус задания на сборку
-    AssemblyTaskStatus status = 4;
-    // items - список позиций задания на сборку
-    repeated AssemblyTaskItem items = 5;
-    // total_amount - общая стоимость подзаказа
-    google.type.Money total_amount = 6;
+  // assembly_task_id - идентификатор задания на сборку
+  int64 assembly_task_id = 1;
+  // seller_id - идентификатор продавца
+  int64 seller_id = 2;
+  // suborder_id - идентификатор подзаказа
+  int64 suborder_id = 3;
+  // status - статус задания на сборку
+  AssemblyTaskStatus status = 4;
+  // items - список позиций задания на сборку
+  repeated AssemblyTaskItem items = 5;
+  // total_amount - общая стоимость подзаказа
+  google.type.Money total_amount = 6;
 }
 
 // CreateOfferRequest представляет собой запрос на создание предложения продавцом
 message CreateOfferRequest {
-    // seller_id - идентификатор продавца
-    int64 seller_id = 1 [(buf.validate.field).int64.gt = 0];
-    // product_id - идентификатор товара
-    int64 product_id = 2 [(buf.validate.field).int64.gt = 0];
-    // price - цена предложения
-    google.type.Money price = 3 [
-        (buf.validate.field).required = true,
-        (buf.validate.field).cel = {
-            id: "price.currency"
-            message: "Валюта должна быть RUB"
-            expression: "this.currency_code == 'RUB'"
-        },
-        (buf.validate.field).cel = {
-            id: "price.positive"
-            message: "Цена должна быть положительной"
-            expression: "this.units >= 0 && this.nanos >= 0 && this.nanos < 1000000000 && (this.units > 0 || this.nanos > 0)"
-        },
-        (buf.validate.field).cel = {
-            id: "price.precision"
-            message: "Цена должна быть кратна одной копейке"
-            expression: "this.nanos % 10000000 == 0"
-        }
-    ];
+  // seller_id - идентификатор продавца
+  int64 seller_id = 1 [(buf.validate.field).int64.gt = 0];
+  // product_id - идентификатор товара
+  int64 product_id = 2 [(buf.validate.field).int64.gt = 0];
+  // price - цена предложения
+  google.type.Money price = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "price.currency"
+      message: "Валюта должна быть RUB"
+      expression: "this.currency_code == 'RUB'"
+    },
+    (buf.validate.field).cel = {
+      id: "price.positive"
+      message: "Цена должна быть положительной"
+      expression: "this.units >= 0 && this.nanos >= 0 && this.nanos < 1000000000 && (this.units > 0 || this.nanos > 0)"
+    },
+    (buf.validate.field).cel = {
+      id: "price.precision"
+      message: "Цена должна быть кратна одной копейке"
+      expression: "this.nanos % 10000000 == 0"
+    }
+  ];
 }
 
 // CreateOfferResponse представляет собой ответ на запрос создания предложения продавцом
 message CreateOfferResponse {
-    // offer - созданное предложение
-    Offer offer = 1;
+  // offer - созданное предложение
+  Offer offer = 1;
 }
 
 // UpdateOfferRequest представляет собой запрос на обновление предложения продавцом
 message UpdateOfferRequest {
-    option (buf.validate.message).cel = {
-        id: "update_offer.at_least_one_field"
-        message: "Необходимо указать price или is_active"
-        expression: "has(this.price) || has(this.is_active)"
-    };
+  option (buf.validate.message).cel = {
+    id: "update_offer.at_least_one_field"
+    message: "Необходимо указать price или is_active"
+    expression: "has(this.price) || has(this.is_active)"
+  };
 
-    // offer_id - идентификатор предложения
-    int64 offer_id = 1 [(buf.validate.field).int64.gt = 0];
-    // seller_id - идентификатор продавца
-    int64 seller_id = 2 [(buf.validate.field).int64.gt = 0];
-    // price - если указано, обновляет цену предложения
-    google.type.Money price = 3 [
-        (buf.validate.field).cel = {
-            id: "price.currency"
-            message: "Валюта должна быть RUB"
-            expression: "this.currency_code == 'RUB'"
-        },
-        (buf.validate.field).cel = {
-            id: "price.positive"
-            message: "Цена должна быть положительной"
-            expression: "this.units >= 0 && this.nanos >= 0 && this.nanos < 1000000000 && (this.units > 0 || this.nanos > 0)"
-        },
-        (buf.validate.field).cel = {
-            id: "price.precision"
-            message: "Цена должна быть кратна одной копейке"
-            expression: "this.nanos % 10000000 == 0"
-        }
-    ];
-    // is_active - если указано, обновляет признак активности: предложение становится активным или неактивным
-    optional bool is_active = 4;
+  // offer_id - идентификатор предложения
+  int64 offer_id = 1 [(buf.validate.field).int64.gt = 0];
+  // seller_id - идентификатор продавца
+  int64 seller_id = 2 [(buf.validate.field).int64.gt = 0];
+  // price - если указано, обновляет цену предложения
+  google.type.Money price = 3 [
+    (buf.validate.field).cel = {
+      id: "price.currency"
+      message: "Валюта должна быть RUB"
+      expression: "this.currency_code == 'RUB'"
+    },
+    (buf.validate.field).cel = {
+      id: "price.positive"
+      message: "Цена должна быть положительной"
+      expression: "this.units >= 0 && this.nanos >= 0 && this.nanos < 1000000000 && (this.units > 0 || this.nanos > 0)"
+    },
+    (buf.validate.field).cel = {
+      id: "price.precision"
+      message: "Цена должна быть кратна одной копейке"
+      expression: "this.nanos % 10000000 == 0"
+    }
+  ];
+  // is_active - если указано, обновляет признак активности: предложение становится активным или неактивным
+  optional bool is_active = 4;
 }
 
 // UpdateOfferResponse представляет собой ответ на запрос обновления предложения продавцом
 message UpdateOfferResponse {
-    // offer - обновленное предложение
-    Offer offer = 1;
+  // offer - обновленное предложение
+  Offer offer = 1;
 }
 
 // ListAssemblyTasksRequest представляет собой запрос на получение заданий на сборку
 message ListAssemblyTasksRequest {
-    // seller_id - идентификатор продавца
-    int64 seller_id = 1 [(buf.validate.field).int64.gt = 0];
+  // seller_id - идентификатор продавца
+  int64 seller_id = 1 [(buf.validate.field).int64.gt = 0];
 }
 
 // ListAssemblyTasksResponse представляет собой ответ на запрос получения заданий на сборку
 message ListAssemblyTasksResponse {
-    // assembly_tasks - список заданий на сборку
-    repeated AssemblyTask assembly_tasks = 1;
+  // assembly_tasks - список заданий на сборку
+  repeated AssemblyTask assembly_tasks = 1;
 }
 
 // CompleteAssemblyTaskRequest представляет собой запрос на подтверждение задания на сборку
 message CompleteAssemblyTaskRequest {
-    // seller_id - идентификатор продавца
-    int64 seller_id = 1 [(buf.validate.field).int64.gt = 0];
-    // suborder_id - идентификатор подзаказа
-    int64 suborder_id = 2 [(buf.validate.field).int64.gt = 0];
+  // seller_id - идентификатор продавца
+  int64 seller_id = 1 [(buf.validate.field).int64.gt = 0];
+  // suborder_id - идентификатор подзаказа
+  int64 suborder_id = 2 [(buf.validate.field).int64.gt = 0];
 }
 
 // CompleteAssemblyTaskResponse представляет собой ответ на запрос подтверждения задания на сборку
 message CompleteAssemblyTaskResponse {
-   // suborder_id - идентификатор подзаказа
-    int64 suborder_id = 1;
-    // status - статус сборки подзаказа
-    AssemblyTaskStatus status = 2;
+  // suborder_id - идентификатор подзаказа
+  int64 suborder_id = 1;
+  // status - статус сборки подзаказа
+  AssemblyTaskStatus status = 2;
 }
