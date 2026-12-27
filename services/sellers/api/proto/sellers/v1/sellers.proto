@@ -6,15 +6,30 @@ import "google/protobuf/empty.proto";
 import "google/type/money.proto";
 
 // SellersService представляет собой домен продавцов и предложений
+// Все денежные значения передаются в рублях (RUB) (Другие валюты не поддерживаются).
 service SellersService {
     // CreateOffer - создает предложение продавцом
     rpc CreateOffer(CreateOfferRequest) returns (CreateOfferResponse);
-    // ChangeOffer - изменяет предложение продавцом
-    rpc ChangeOffer(google.protobuf.Empty) returns (google.protobuf.Empty);
+    // UpdateOffer - изменяет предложение продавцом
+    rpc UpdateOffer(UpdateOfferRequest) returns (UpdateOfferResponse);
     // GetAssemblyTasks - получает задания на сборку
     rpc GetAssemblyTasks(google.protobuf.Empty) returns (google.protobuf.Empty);
     // ApproveAssemblyTask - утверждает задание на сборку
     rpc ApproveAssemblyTask(google.protobuf.Empty) returns (google.protobuf.Empty);
+}
+
+// Offer представляет собой предложение продавцом
+message Offer {
+    // offer_id - идентификатор предложения
+    int64 offer_id = 1;
+    // product_id - идентификатор товара
+    int64 product_id = 2;
+    // seller_id - идентификатор продавца
+    int64 seller_id = 3;
+    // price - цена предложения
+    google.type.Money price = 4;
+    // is_active - признак активности предложения
+    bool is_active = 5;
 }
 
 // CreateOfferRequest представляет собой запрос на создание предложения продавцом
@@ -32,16 +47,17 @@ message CreateOfferResponse {
     Offer offer = 1;
 }
 
-// Offer представляет собой предложение продавцом
-message Offer {
+message UpdateOfferRequest {
     // offer_id - идентификатор предложения
     int64 offer_id = 1;
-    // product_id - идентификатор товара
-    int64 product_id = 2;
     // seller_id - идентификатор продавца
-    int64 seller_id = 3;
-    // price - цена предложения
-    google.type.Money price = 4;
-    // is_active - признак активности предложения
-    bool is_active = 5;
+    int64 seller_id = 2;
+    // price - если указано, обновляет цену предложения
+    google.type.Money price = 3;
+    // is_active - если указано, обновляет признак активности: предложение становится активным или неактивным
+    optional bool is_active = 4;
+}
+
+message UpdateOfferResponse {
+    Offer offer = 1;
 }
