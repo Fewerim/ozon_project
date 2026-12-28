@@ -27,9 +27,31 @@ message Offer {
   // seller_id - идентификатор продавца
   int64 seller_id = 3;
   // price - цена предложения
-  google.type.Money price = 4;
+  OfferPrice price = 4;
   // is_active - признак активности предложения
   bool is_active = 5;
+}
+
+// OfferPrice представляет собой цену предложения (валюта только RUB)
+message OfferPrice {
+  // price - цена предложения
+  google.type.Money price = 1 [
+    (buf.validate.field).cel = {
+      id: "price.currency"
+      message: "Валюта должна быть RUB"
+      expression: "this.currency_code == 'RUB'"
+    },
+    (buf.validate.field).cel = {
+      id: "price.positive"
+      message: "Цена должна быть положительной"
+      expression: "this.units >= 0 && this.nanos >= 0 && this.nanos < 1000000000 && (this.units > 0 || this.nanos > 0)"
+    },
+    (buf.validate.field).cel = {
+      id: "price.precision"
+      message: "Цена должна быть кратна одной копейке"
+      expression: "this.nanos % 10000000 == 0"
+    }
+  ];
 }
 
 // AssemblyTaskStatus представляет собой статус задания на сборку
@@ -51,7 +73,7 @@ message AssemblyTaskItem {
   // quantity - количество единиц товара
   int64 quantity = 3;
   // unit_price - цена единицы товара на момент покупки
-  google.type.Money unit_price = 4;
+  OfferPrice unit_price = 4;
 }
 
 // AssemblyTask представляет собой задание на сборку
@@ -67,7 +89,7 @@ message AssemblyTask {
   // items - список позиций задания на сборку
   repeated AssemblyTaskItem items = 5;
   // total_amount - общая стоимость подзаказа
-  google.type.Money total_amount = 6;
+  OfferPrice total_amount = 6;
 }
 
 // CreateOfferRequest представляет собой запрос на создание предложения продавцом
@@ -77,24 +99,7 @@ message CreateOfferRequest {
   // product_id - идентификатор товара
   int64 product_id = 2 [(buf.validate.field).int64.gt = 0];
   // price - цена предложения
-  google.type.Money price = 3 [
-    (buf.validate.field).required = true,
-    (buf.validate.field).cel = {
-      id: "price.currency"
-      message: "Валюта должна быть RUB"
-      expression: "this.currency_code == 'RUB'"
-    },
-    (buf.validate.field).cel = {
-      id: "price.positive"
-      message: "Цена должна быть положительной"
-      expression: "this.units >= 0 && this.nanos >= 0 && this.nanos < 1000000000 && (this.units > 0 || this.nanos > 0)"
-    },
-    (buf.validate.field).cel = {
-      id: "price.precision"
-      message: "Цена должна быть кратна одной копейке"
-      expression: "this.nanos % 10000000 == 0"
-    }
-  ];
+  OfferPrice price = 3 [(buf.validate.field).required = true];
 }
 
 // CreateOfferResponse представляет собой ответ на запрос создания предложения продавцом
@@ -116,23 +121,7 @@ message UpdateOfferRequest {
   // seller_id - идентификатор продавца
   int64 seller_id = 2 [(buf.validate.field).int64.gt = 0];
   // price - если указано, обновляет цену предложения
-  google.type.Money price = 3 [
-    (buf.validate.field).cel = {
-      id: "price.currency"
-      message: "Валюта должна быть RUB"
-      expression: "this.currency_code == 'RUB'"
-    },
-    (buf.validate.field).cel = {
-      id: "price.positive"
-      message: "Цена должна быть положительной"
-      expression: "this.units >= 0 && this.nanos >= 0 && this.nanos < 1000000000 && (this.units > 0 || this.nanos > 0)"
-    },
-    (buf.validate.field).cel = {
-      id: "price.precision"
-      message: "Цена должна быть кратна одной копейке"
-      expression: "this.nanos % 10000000 == 0"
-    }
-  ];
+  OfferPrice price = 3;
   // is_active - если указано, обновляет признак активности: предложение становится активным или неактивным
   optional bool is_active = 4;
 }
