@@ -21,3 +21,14 @@ migration-down: ## Отменить последние миграции
 .PHONY: migration-status
 migration-status: ## Проверить статус миграций
 	@goose -dir ${MIGRATIONS_DIR} postgres -table ${GOOSE_TABLE} "postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable" status
+
+.PHONY: gen lint fmt
+
+gen:
+	buf generate --template buf.gen.yaml
+
+lint:
+	buf lint api/proto
+
+fmt:
+	buf format api/proto -w
