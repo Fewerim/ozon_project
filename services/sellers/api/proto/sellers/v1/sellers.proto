@@ -12,6 +12,8 @@ service SellersService {
   rpc CreateOffer(CreateOfferRequest) returns (CreateOfferResponse);
   // UpdateOffer - изменяет предложение продавцом
   rpc UpdateOffer(UpdateOfferRequest) returns (UpdateOfferResponse);
+  // GetOffers - получает список всех предложений по переданным идентификаторам
+  rpc GetOffers(GetOffersRequest) returns (GetOffersResponse);
   // ListAssemblyTasks - получает задания на сборку
   rpc ListAssemblyTasks(ListAssemblyTasksRequest) returns (ListAssemblyTasksResponse);
   // CompleteAssemblyTask - завершает задание на сборку
@@ -34,8 +36,9 @@ message Offer {
 
 // OfferPrice представляет собой цену предложения (валюта только RUB)
 message OfferPrice {
-  // price - цена предложения
-  google.type.Money price = 1 [
+  // value - цена предложения
+  google.type.Money value = 1 [
+    (buf.validate.field).required = true,
     (buf.validate.field).cel = {
       id: "price.currency"
       message: "Валюта должна быть RUB"
@@ -130,6 +133,27 @@ message UpdateOfferRequest {
 message UpdateOfferResponse {
   // offer - обновленное предложение
   Offer offer = 1;
+}
+
+// GetOffersRequest представляет собой запрос на получение предложений по их идентификаторам
+message GetOffersRequest {
+  // offer_ids - список идентификаторов предложений, которые нужно получить
+  repeated int64 offer_ids = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    unique: true
+    items: {
+      int64: {gt: 0}
+    }
+  }];
+}
+
+// GetOffersResponse представляет собой ответ на запрос получения предложений по их идентификаторам
+message GetOffersResponse {
+  // offers - найденные предложения, включая неактивные
+  repeated Offer offers = 1;
+
+  // not_found_offer_ids - идентификаторы несуществующих предложений
+  repeated int64 not_found_offer_ids = 2;
 }
 
 // ListAssemblyTasksRequest представляет собой запрос на получение заданий на сборку
